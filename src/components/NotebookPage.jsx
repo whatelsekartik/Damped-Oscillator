@@ -22,7 +22,7 @@ export function SubHeading({ number, children, id, aside }) {
   return (
     <div className="mt-12 first:mt-0">
       <div className="flex items-baseline gap-3">
-        {number && <span className="mono text-[0.72rem] tracking-wider text-[var(--vermilion)]">{number}</span>}
+        {number && <span className="mono text-[0.75rem] font-medium tracking-wider text-[var(--vermilion)]">{number}</span>}
         <h3 id={id} className="font-display text-[1.75rem] font-medium leading-tight tracking-[0.005em] text-[var(--ink)]">
           {children}
         </h3>
@@ -65,7 +65,7 @@ export default function NotebookPage({ id, number, page, title, subtitle, childr
       <div className="sheet-shade" aria-hidden="true" />
       <div className="relative z-[1] px-5 pb-8 pt-6 sm:px-10 lg:px-16 lg:pb-10 lg:pt-8">
         {/* running head */}
-        <div className="flex items-center justify-between gap-4 text-[0.62rem] tracking-[0.22em] text-[var(--graphite)] uppercase">
+        <div className="flex items-center justify-between gap-4 text-[0.75rem] font-semibold tracking-[0.15em] text-[var(--ink-soft)] uppercase">
           <span className="font-semibold">The Damped Oscillator</span>
           <span className="mono !tracking-[0.12em]">Notebook 001 · p. {pad2(page)}</span>
         </div>
@@ -118,7 +118,7 @@ export default function NotebookPage({ id, number, page, title, subtitle, childr
               </ol>
             </div>
           )}
-          <p className="mono mt-6 text-center text-[0.72rem] tracking-[0.3em] text-[var(--graphite)]">— {page} —</p>
+          <p className="mono mt-6 text-center text-[0.75rem] tracking-[0.3em] text-[var(--ink-soft)]">— {page} —</p>
         </footer>
       </div>
     </motion.section>

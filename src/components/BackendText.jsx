@@ -61,7 +61,7 @@ export default function BackendText({ text, display = true, className = "" }) {
         out.push(
           <p key={index} className="small-caption flex items-baseline gap-2 !text-[0.86rem]">
             <span>{line.label}</span>
-            <span className="mono text-[0.7rem] tracking-wider uppercase" style={{ color: line.value ? "var(--moss)" : "var(--vermilion)" }}>
+            <span className="mono text-[0.75rem] font-semibold tracking-wider uppercase" style={{ color: line.value ? "var(--moss)" : "var(--vermilion)" }}>
               {line.value ? "✓ yes" : "✗ no"}
             </span>
           </p>

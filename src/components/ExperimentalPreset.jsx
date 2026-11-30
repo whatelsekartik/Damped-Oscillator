@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { solve } from "../services/api.js";
-import { PRESETS, matchPreset } from "../utils/presets.js";
+import { MODES, PRESETS, matchPreset } from "../utils/presets.js";
 import { fixed } from "../utils/format.js";
 import Tex from "./Tex.jsx";
 
@@ -80,11 +80,11 @@ export default function ExperimentalPresets({ mode, params, onSelect }) {
             </div>
             <div className="mt-2">
               <span className="font-display text-[1.35rem] leading-tight font-medium">{p.name}</span>
-              <Tex tex={p.tex} className="block text-[0.85rem] text-[var(--graphite)]" />
+              <Tex tex={p.texByMode?.[mode] ?? p.tex} className="block text-[0.85rem] text-[var(--graphite)]" />
             </div>
-            <p className="small-caption mt-0.5 !text-[0.78rem]">{p.behaviour}</p>
-            <p className="mono mt-1.5 text-[0.68rem] text-[var(--graphite)]">
-              c = {fixed(p.values.c, 1)} · k = {fixed(p.values.k, 1)}
+            <p className="small-caption mt-0.5 !text-[0.78rem]">{p.behaviourByMode?.[mode] ?? p.behaviour}</p>
+            <p className="mono mt-1.5 text-[0.75rem] text-[var(--ink-soft)]">
+              {MODES[mode].params.c.tex} = {fixed(p.values.c, 1)} · {MODES[mode].params.k.tex} = {fixed(p.values.k, 1)}
               {curve?.damping && <span className="ml-1.5" style={{ color: "var(--moss)" }}>· {curve.damping}</span>}
             </p>
           </button>

@@ -26,6 +26,18 @@ export function sig(x, digits = 4) {
   return s.replace("-", MINUS);
 }
 
+/** Significant-figure value as TeX, always decimal/scientific (never a fraction). */
+export function texSig(value, digits = 4) {
+  const valueText = sig(value, digits);
+  const match = valueText.match(/^([−-]?[0-9.]+)e([−-]?\d+)$/i);
+  if (match) {
+    const mantissa = match[1].replace(MINUS, "-");
+    const exponent = match[2].replace(MINUS, "-");
+    return `${mantissa}\\times 10^{${exponent}}`;
+  }
+  return valueText.replace(MINUS, "-");
+}
+
 /** Closest fraction with denominator <= maxDen (continued fractions). */
 export function limitDenominator(x, maxDen = 100) {
   const sign = x < 0 ? -1 : 1;
@@ -68,9 +80,12 @@ export function texNumber(value) {
 /** Complex {re, im} to TeX using the same display rule. */
 export function texComplex(z) {
   if (!z) return "";
-  if (Math.abs(z.im) < 1e-12) return texNumber(z.re);
-  const re = Math.abs(z.re) < 1e-12 ? "" : texNumber(z.re);
-  const imAbs = texNumber(Math.abs(z.im));
+  // Roots and eigenvalues use one consistent decimal style. Fractions remain
+  // useful in derivations and matrices, but should not be mixed with decimals
+  // in a single root such as −1/5 + 1.99i.
+  if (Math.abs(z.im) < 1e-12) return texSig(z.re);
+  const re = Math.abs(z.re) < 1e-12 ? "" : texSig(z.re);
+  const imAbs = texSig(Math.abs(z.im));
   const imTerm = imAbs === "1" ? "i" : `${imAbs}\\,i`;
   const sign = z.im < 0 ? "-" : "+";
   if (!re) return `${z.im < 0 ? "-" : ""}${imTerm}`;

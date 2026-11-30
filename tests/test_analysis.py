@@ -58,6 +58,30 @@ class AnalysisTests(unittest.TestCase):
         self.assertIsNone(analysis["damping_ratio"])
         self.assertTrue(math.isclose(analysis["wronskian"]["at_zero"], 1.0))
 
+    def test_special_cases_and_high_frequency_partial_rk4_check(self):
+        cases = (
+            ((1, 0, 4, 1, 0, 0, 12, 121), "undamped"),
+            ((1, 2, 0, 1, 0, 0, 12, 121), "zero_stiffness"),
+            ((1, 0, 0, 1, 2, 0, 12, 121), "free_motion"),
+            ((1, 5, 4, 1, 0, 0, 8, 121), "overdamped"),
+            ((1, 4, 4, 1, 0, 0, 8, 121), "critical"),
+        )
+        for parameters, expected_case in cases:
+            with self.subTest(expected_case=expected_case):
+                analysis = build_analysis(*parameters)
+                self.assertEqual(analysis["damping_case"], expected_case)
+                self.assertEqual(analysis["status"], "verified")
+                self.assertTrue(analysis["verification"]["rk4"]["trajectory"])
+
+        high_frequency = build_analysis(
+            0.1, 0.4, 1_000_000, 1, 0, 0, 60, 601
+        )
+        rk4 = high_frequency["verification"]["rk4"]
+        self.assertEqual(high_frequency["status"], "comparison")
+        self.assertTrue(rk4["performed"])
+        self.assertIsNone(rk4["trajectory"])
+        self.assertIn("only the t = 1 and t = 2 checks were run", rk4["reason"])
+
 
 if __name__ == "__main__":
     unittest.main()

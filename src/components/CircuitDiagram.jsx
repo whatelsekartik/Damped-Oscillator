@@ -89,7 +89,7 @@ export default function CircuitDiagram({
       {/* capacitor C */}
       <line x1={R - 30} y1="178" x2={R + 30} y2="178" className="draft" strokeWidth="3" />
       <line x1={R - 30} y1="200" x2={R + 30} y2="200" className="draft" strokeWidth="3" />
-      <g className="draft-label" style={{ fontStyle: "normal", opacity: 0.2 + 0.8 * chargeStrength }}>
+      <g className="draft-label" style={{ fontStyle: "normal", opacity: chargeStrength > 0.01 ? 0.2 + 0.8 * chargeStrength : 0 }}>
         {[-24, -12, 12, 24].map((dx) => (
           <g key={dx}>
             <text x={R + dx} y="171" textAnchor="middle" fontSize="15" fill="var(--vermilion)" style={{ fill: "var(--vermilion)" }}>
@@ -125,7 +125,9 @@ export default function CircuitDiagram({
             <line x1={cxLoop} y1="140" x2={cxLoop + arrowLen} y2="140" stroke="var(--prussian)" strokeWidth="2" markerEnd="url(#arrow-blue)" />
           )}
           <text x={cxLoop} y="162" textAnchor="middle" className="draft-label" fontSize="20" style={{ fill: "var(--prussian)" }}>i</text>
-          <text x={cxLoop} y="184" textAnchor="middle" className="draft-note svg-minor">clockwise = +i</text>
+          <text x={cxLoop} y="184" textAnchor="middle" className="draft-note svg-minor">
+            Clockwise = +<tspan className="draft-math-label">i</tspan>
+          </text>
         </g>
       )}
 

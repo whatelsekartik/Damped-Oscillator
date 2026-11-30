@@ -22,11 +22,11 @@ export function jumpTo(id) {
   el.focus({ preventScroll: true });
 }
 
-/** Margin tabs for wide screens: hang from the edge of the sheet like paper index tabs. */
+/** Readable paper index tabs on wide screens. */
 export function IndexTabs({ active }) {
   const reduce = useReducedMotion();
   return (
-    <nav aria-label="Notebook index tabs" className="sticky top-[4.2rem] hidden h-fit xl:block">
+    <nav aria-label="Notebook index tabs" className="sticky top-[4.2rem] hidden h-fit w-[10.5rem] shrink-0 xl:block">
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0 pt-6">
         {SECTIONS.map((s) => {
           const on = active === s.id;
@@ -40,19 +40,17 @@ export function IndexTabs({ active }) {
                 }}
                 aria-current={on ? "location" : undefined}
                 aria-label={`${pad2(s.n)} — ${s.name}`}
-                className="paper-tab flex flex-col items-center justify-between gap-1 py-2 no-underline"
+                className="paper-tab flex min-h-[2.9rem] w-full items-center gap-2.5 px-3 py-2 no-underline"
                 style={{
                   background: on ? "var(--paper)" : s.tab,
-                  width: "2.9rem",
-                  height: "clamp(3.6rem, 9.2vh, 5.4rem)",
                   marginLeft: "-1px",
                   transform: `translateX(${on ? 7 : 0}px)`,
                   boxShadow: on ? "2px 3px 5px rgba(50,40,20,.28)" : undefined,
                   transition: reduce ? "none" : undefined,
                 }}
               >
-                <span className="mono text-[0.72rem] font-medium" style={{ color: on ? "var(--vermilion)" : "var(--ink)" }}>{pad2(s.n)}</span>
-                <span className="text-[0.5rem] font-semibold tracking-[0.1em] text-[var(--ink-soft)] uppercase" style={{ writingMode: "vertical-rl" }}>{s.short}</span>
+                <span className="mono shrink-0 text-[0.75rem] font-semibold" style={{ color: on ? "var(--vermilion)" : "var(--ink)" }}>{pad2(s.n)}</span>
+                <span className="whitespace-nowrap text-[0.75rem] font-bold tracking-[0.06em] text-[var(--ink-soft)] uppercase">{s.short}</span>
               </a>
             </li>
           );
@@ -67,7 +65,19 @@ function NotebookNavigation({ active, onCover, status }) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const btn = useRef(null);
+  const compactNav = useRef(null);
+  const activeCompactLink = useRef(null);
   const current = SECTIONS.find((s) => s.id === active) || SECTIONS[0];
+
+  useEffect(() => {
+    const nav = compactNav.current;
+    const link = activeCompactLink.current;
+    if (!nav || !link) return;
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    if (linkRect.left < navRect.left) nav.scrollLeft -= navRect.left - linkRect.left;
+    else if (linkRect.right > navRect.right) nav.scrollLeft += linkRect.right - navRect.right;
+  }, [active]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -89,12 +99,12 @@ function NotebookNavigation({ active, onCover, status }) {
           <span className="font-display text-[1.05rem] tracking-[0.04em] normal-case italic text-[var(--ink)]">Damped Oscillator</span>
         </button>
 
-        <p className="mono ml-auto hidden text-[0.74rem] sm:block" aria-live="polite">
+        <p className="mono ml-auto hidden text-[0.75rem] text-[var(--ink-soft)] sm:block" aria-live="polite">
           <span className="text-[var(--vermilion)]">{pad2(current.n)}</span> — {current.name}
           <span className="ml-3 text-[var(--graphite)]">p. {pad2(current.page)}</span>
         </p>
 
-        <span className="mono hidden items-center gap-1.5 text-[0.64rem] tracking-wider text-[var(--graphite)] uppercase md:flex" title={status.title}>
+        <span className="mono hidden items-center gap-1.5 text-[0.75rem] font-semibold tracking-wider text-[var(--ink-soft)] uppercase md:flex" title={status.title}>
           <span className="inline-block h-[7px] w-[7px] rounded-full" style={{ background: status.color }} aria-hidden="true" />
           {status.label}
         </span>
@@ -113,28 +123,32 @@ function NotebookNavigation({ active, onCover, status }) {
 
       {/* compact section strip for narrower screens */}
       <nav aria-label="Sections" className="border-t border-[rgba(60,48,22,0.18)] xl:hidden">
-        <ul className="m-0 flex list-none gap-0 overflow-x-auto p-0 px-2">
-          {SECTIONS.map((s) => (
-            <li key={s.id} className="shrink-0">
-              <a
-                href={`#${s.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  jumpTo(s.id);
-                }}
-                aria-current={active === s.id ? "location" : undefined}
-                className="mono block px-2.5 py-1.5 text-[0.68rem] no-underline"
-                style={{
-                  color: active === s.id ? "var(--ink)" : "var(--graphite)",
-                  borderBottom: `2px solid ${active === s.id ? "var(--vermilion)" : "transparent"}`,
-                  fontWeight: active === s.id ? 600 : 400,
-                }}
-              >
-                {pad2(s.n)}
-                <span className="hidden sm:inline"> {s.short}</span>
-              </a>
-            </li>
-          ))}
+        <ul ref={compactNav} className="m-0 flex list-none gap-0 overflow-x-auto p-0 px-2">
+          {SECTIONS.map((s) => {
+            const on = active === s.id;
+            return (
+              <li key={s.id} className="shrink-0">
+                <a
+                  ref={on ? activeCompactLink : undefined}
+                  href={`#${s.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    jumpTo(s.id);
+                  }}
+                  aria-current={on ? "location" : undefined}
+                  className="mono inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-[0.75rem] no-underline"
+                  style={{
+                    color: on ? "var(--ink)" : "var(--ink-soft)",
+                    borderBottom: `2px solid ${on ? "var(--vermilion)" : "transparent"}`,
+                    fontWeight: on ? 700 : 500,
+                  }}
+                >
+                  <span>{pad2(s.n)}</span>
+                  <span className="font-sans text-[0.75rem] font-semibold tracking-[0.06em] uppercase">{s.short}</span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 
@@ -165,12 +179,12 @@ function NotebookNavigation({ active, onCover, status }) {
                       }}
                       className="group flex items-baseline gap-2 py-1.5 no-underline"
                     >
-                      <span className="mono text-[0.72rem] text-[var(--vermilion)]">{pad2(s.n)}</span>
+                      <span className="mono text-[0.75rem] font-medium text-[var(--vermilion)]">{pad2(s.n)}</span>
                       <span className="font-display text-[1.35rem] leading-none text-[var(--ink)] group-hover:italic">{s.name}</span>
                       <span className="mx-1 flex-1 translate-y-[-3px] border-b border-dotted border-[var(--rule)]" aria-hidden="true" />
-                      <span className="mono text-[0.72rem] text-[var(--graphite)]">{s.page}</span>
+                      <span className="mono text-[0.75rem] text-[var(--ink-soft)]">{s.page}</span>
                     </a>
-                    <p className="small-caption !text-[0.74rem] pl-7">{s.blurb}</p>
+                    <p className="small-caption pl-7">{s.blurb}</p>
                   </li>
                 ))}
               </ol>

@@ -71,7 +71,9 @@ export default function MechanicalDiagram({
 
       {/* equilibrium datum */}
       <line x1={EQ_X} y1="62" x2={EQ_X} y2="306" className="draft-dash" />
-      <text x={EQ_X} y="322" textAnchor="middle" className="draft-note svg-minor">Equilibrium · y = 0</text>
+      <text x={EQ_X} y="322" textAnchor="middle" className="draft-note svg-minor">
+        Equilibrium · <tspan className="draft-math-label">y = 0</tspan>
+      </text>
 
       {/* spring (upper) */}
       <path d={springPath(WALL_X, xm, SPRING_Y)} className="draft" />

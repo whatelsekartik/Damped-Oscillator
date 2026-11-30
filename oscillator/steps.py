@@ -18,6 +18,29 @@ from .verification import (
 
 DAMPING_CASE_DISPLAY_NAMES = MECHANICAL_VOCABULARY["damping_case_names"]
 
+def format_decimal_number(value, significant_digits=4):
+    """Compact decimal display for roots and the discriminant (no fractions)."""
+    value = float(value)
+    if not math.isfinite(value):
+        return str(value)
+    if value == 0:
+        return "0"
+    return format(value, f".{significant_digits}g")
+
+
+def format_root_value(value):
+    """Format a root with one consistent decimal style for real and imag parts."""
+    if isinstance(value, complex):
+        if abs(value.imag) < 1e-12:
+            return format_decimal_number(value.real)
+        sign = "+" if value.imag > 0 else "-"
+        return (
+            f"{format_decimal_number(value.real)} {sign} "
+            f"{format_decimal_number(abs(value.imag))}i"
+        )
+    return format_decimal_number(value)
+
+
 def format_coefficient(coefficient, variable, first=False):
     if coefficient == 0:
         return ("", first)
@@ -311,7 +334,7 @@ def generate_steps(m, c, k, y0, v0, *, mode="mechanical"):
 
     damping_name = vocabulary["damping_case_names"][damping_type]
     damping["result"] = (
-        f"D = {format_display_number(discriminant)}, {damping_name}"
+        f"D = {format_decimal_number(discriminant)}, {damping_name}"
     )
     steps.append(damping)
 
@@ -324,17 +347,12 @@ def generate_steps(m, c, k, y0, v0, *, mode="mechanical"):
 
     r1, r2 = roots
     if r1 == r2:
-        root_text = format_display_number(r1)
+        root_text = format_root_value(r1)
         roots_step["result"] = f"r1 = r2 = {root_text}"
-    elif isinstance(r1, complex):
-        roots_step["result"] = (
-            f"r1 = {format_display_number(r1)}, "
-            f"r2 = {format_display_number(r2)}"
-        )
     else:
         roots_step["result"] = (
-            f"r1 = {format_display_number(r1)}, "
-            f"r2 = {format_display_number(r2)}"
+            f"r1 = {format_root_value(r1)}, "
+            f"r2 = {format_root_value(r2)}"
         )
     steps.append(roots_step)
 
@@ -555,8 +573,8 @@ def generate_steps(m, c, k, y0, v0, *, mode="mechanical"):
         "result": (
             f"State Matrix: [{', '.join(formatted_state_matrix)}]\n"
             f"Eigenvalue form: {vocabulary['eigenvalue_expressions'][damping_type]}\n"
-            f"λ₁ = {format_display_number(lambda1)}\n"
-            f"λ₂ = {format_display_number(lambda2)}\n"
+            f"λ₁ = {format_root_value(lambda1)}\n"
+            f"λ₂ = {format_root_value(lambda2)}\n"
             f"Matches characteristic roots: {'Yes' if matches else 'No'}"
         )
     }

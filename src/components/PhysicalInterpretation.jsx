@@ -4,7 +4,7 @@ import MarginalNote from "./MarginalNote.jsx";
 import BackendText from "./BackendText.jsx";
 import Tex from "./Tex.jsx";
 import { MODES, CASE_LABELS } from "../utils/presets.js";
-import { CASE_NOTES } from "../utils/marginalia.js";
+import { getCaseNote } from "../utils/marginalia.js";
 import { texComplex } from "../utils/format.js";
 
 function Fact({ q, a, basis }) {
@@ -22,12 +22,17 @@ function Fact({ q, a, basis }) {
 /** Section 07 — the discussion. Text comes from the backend's explanations. */
 function PhysicalInterpretation({ model, page }) {
   const { steps, analysis: a, mode, params } = model;
+  const mechanical = mode === "mechanical";
   const m = MODES[mode];
   const roots = a?.roots;
   const complex = roots ? Math.abs(roots[0].im) > 1e-12 : null;
   const decays = roots ? roots.every((r) => r.re < -1e-12) : null;
   const dissipates = params.c > 0;
-  const other = mode === "mechanical" ? "series RLC circuit" : "mass–spring–damper";
+  const other = mechanical ? "series RLC circuit" : "mass–spring–damper";
+  const caseNote = getCaseNote(mode, a?.damping_case);
+  const energyNote = mechanical
+    ? "Mechanical energy leaves the oscillator through viscous damping when c > 0; with c = 0 there is no loss to the damper."
+    : "The resistor converts electrical energy to heat when R > 0; with R = 0 there is no resistive loss.";
 
   return (
     <NotebookPage
@@ -35,10 +40,10 @@ function PhysicalInterpretation({ model, page }) {
       number={7}
       page={page}
       title="Physical Interpretation"
-      subtitle="What the roots say about the motion — and why the circuit and the spring are the same experiment."
+      subtitle={`What the roots say about ${m.quantity.name.toLowerCase()} and the response — and how this ${m.name.toLowerCase()} compares with the ${other}.`}
       footnotes={["Statements below are either the backend's own text (steps 04 and 10) or direct readings of the computed roots."]}
     >
-      <Row margin={<MarginalNote variant="hand">{CASE_NOTES[a?.damping_case]?.physical || "Read the response physically."}</MarginalNote>}>
+      <Row margin={<MarginalNote variant="hand">{caseNote.physical || "Read the response physically."}</MarginalNote>}>
         <SubHeading number="7.1">The calculated roots</SubHeading>
         {roots && (
           <div className="mt-3 flex flex-wrap items-baseline gap-x-8">
@@ -51,16 +56,16 @@ function PhysicalInterpretation({ model, page }) {
         <p className="prose-body mt-3 max-w-[40rem]">{steps[3]?.explanation}</p>
       </Row>
 
-      <Row margin={<MarginalNote variant="note" title="Energy">Energy is dissipated through the damping term; that is the only route by which the motion can lose it.</MarginalNote>}>
+      <Row margin={<MarginalNote variant="note" title="Energy">{energyNote}</MarginalNote>}>
         <SubHeading number="7.2">Does it oscillate? Does it dissipate?</SubHeading>
         <div className="mt-2 max-w-[40rem]">
           {roots && (
             <>
-              <Fact q="Does the response oscillate?" a={complex} basis="Complex characteristic roots ⇒ oscillation." />
-              <Fact q="Does the amplitude decay?" a={decays} basis="Every root has a negative real part." />
+              <Fact q="Does the response oscillate?" a={complex} basis="Complex characteristic roots ⇒ oscillatory response." />
+              <Fact q="Does the response envelope decay?" a={decays} basis="Every root has a negative real part." />
             </>
           )}
-          <Fact q="Is energy dissipated?" a={dissipates} basis={mode === "mechanical" ? "Damping coefficient c > 0." : "Resistance R > 0."} />
+          <Fact q="Is energy dissipated?" a={dissipates} basis={mechanical ? "Viscous coefficient c > 0." : "Resistance R > 0."} />
         </div>
       </Row>
 
@@ -75,16 +80,18 @@ function PhysicalInterpretation({ model, page }) {
       <Row margin={<MarginalNote variant="hand" tilt={-0.8}>Same equation, different symbols.</MarginalNote>}>
         <SubHeading number="7.4">Two systems, one mathematics</SubHeading>
         <p className="prose-body mt-3 max-w-[40rem]">
-          The solver treats the {m.name.toLowerCase()} and the {other} identically: only the vocabulary changes. Mass becomes inductance, damping becomes resistance, stiffness becomes reciprocal capacitance, and displacement and velocity become charge and current. The backend's plotted values are identical in both modes for the same inputs.
+          {mechanical
+            ? "In the selected mass–spring–damper model, mass m supplies inertia, viscous coefficient c removes mechanical energy, and stiffness k restores displacement toward equilibrium. Its electrical counterpart uses inductance L, resistance R and reciprocal capacitance 1/C; displacement y and velocity y′ correspond to charge q and current i."
+            : "In the selected series RLC circuit, inductance L opposes changes in current, resistance R converts electrical energy to heat, and capacitor voltage drives charge toward q = 0. Its mechanical counterpart uses mass m, damping coefficient c and stiffness k; charge q and current i correspond to displacement y and velocity y′."}
         </p>
         <div className="tex-scroll mt-4 max-w-[40rem]">
           <table className="w-full border-collapse text-center">
             <caption className="small-caption mb-1 text-left !text-[0.78rem]">Table 2 — Mechanical–electrical correspondence</caption>
             <thead>
               <tr className="border-y border-[var(--ink)]">
-                <th scope="col" className="eyebrow !text-[0.58rem] py-1">Mass–spring</th>
+                <th scope="col" className="eyebrow py-1">Mass–spring</th>
                 <th scope="col" aria-hidden="true" />
-                <th scope="col" className="eyebrow !text-[0.58rem] py-1">Series RLC</th>
+                <th scope="col" className="eyebrow py-1">Series RLC</th>
               </tr>
             </thead>
             <tbody>

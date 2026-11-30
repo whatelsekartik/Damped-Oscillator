@@ -15,12 +15,13 @@ import { useSolution } from "./state/useSolution.js";
 import { DEFAULT_PARAMS } from "./utils/presets.js";
 
 /** A new solution always restarts the experiment at t = 0. */
-function ClockSync({ modelId }) {
-  const { seek } = useClockControls();
+function ClockSync({ resetKey }) {
+  const { reset } = useClockControls();
   useEffect(() => {
-    seek(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modelId]);
+    // A fresh model must be inspected from its initial conditions, never from
+    // the time reached by the previous solution. Reset also pauses playback.
+    reset();
+  }, [resetKey, reset]);
   return null;
 }
 
@@ -78,6 +79,9 @@ export default function NotebookApp() {
 
   const status = useMemo(() => {
     if (solution.status === "loading" && !model) return { label: "Solving…", color: "#b99a3e", title: "Waiting for the solver" };
+    if (solution.status === "error" && solution.unavailable) {
+      return { label: "Local solver needed", color: "var(--vermilion)", title: "Custom values require the local Python solver; the page is still showing the last solved response." };
+    }
     if (solution.status === "error") return { label: "Solver error", color: "var(--vermilion)", title: solution.error || "" };
     if (model?.source === "archive") return { label: "Archive · solver offline", color: "#b99a3e", title: "Showing recorded backend responses; start the Flask server to solve arbitrary parameters." };
     if (solution.status === "loading") return { label: "Solving…", color: "#b99a3e", title: "Waiting for the solver" };
@@ -102,7 +106,7 @@ export default function NotebookApp() {
           <main id="notebook" className="min-w-0 flex-1">
             {model ? (
               <ClockProvider duration={model.params.end}>
-                <ClockSync modelId={model.id} />
+                <ClockSync resetKey={`${mode}:${JSON.stringify(params)}:${model.id}`} />
                 <div className="space-y-10 lg:space-y-14">
                   <SystemSection mode={mode} onMode={setMode} page={2} />
                   <ParametersSection mode={mode} params={params} setParam={setParam} applyPreset={applyPreset} solution={solution} page={3} />

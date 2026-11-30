@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Tex from "./Tex.jsx";
@@ -16,11 +16,13 @@ const META = [
 /** The notebook's cover leaf. Opening lifts the sheet away to reveal the first page. */
 export default function NotebookCover({ onOpen }) {
   const reduce = useReducedMotion();
+  const openButtonRef = useRef(null);
 
   useEffect(() => {
     const html = document.documentElement;
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
+    openButtonRef.current?.focus({ preventScroll: true });
     return () => {
       html.style.overflow = prev;
     };
@@ -43,7 +45,7 @@ export default function NotebookCover({ onOpen }) {
         <div className="sheet w-full max-w-[1120px]">
           <div className="sheet-shade" aria-hidden="true" />
           <div className="relative z-[1] px-6 pb-8 pt-6 sm:px-12 sm:pb-10 sm:pt-8 lg:px-20">
-            <motion.div {...rise(0.05)} className="flex items-center justify-between gap-4 text-[0.64rem] tracking-[0.24em] text-[var(--graphite)] uppercase">
+            <motion.div {...rise(0.05)} className="flex items-center justify-between gap-4 text-[0.75rem] font-semibold tracking-[0.15em] text-[var(--ink-soft)] uppercase">
               <span className="font-semibold">Physics / Mathematical Systems</span>
               <span className="mono !tracking-[0.18em]">Notebook 001</span>
             </motion.div>
@@ -80,16 +82,16 @@ export default function NotebookCover({ onOpen }) {
             <motion.div {...rise(0.65)} className="mx-auto mt-4 grid max-w-[52rem] items-end gap-x-8 gap-y-3 sm:grid-cols-2">
               <figure className="m-0">
                 <MechanicalDiagram y={0.55} v={0} yMax={1} vMax={1} units={false} detail={false} title="Mass, spring and damper" />
-                <figcaption className="small-caption text-center !text-[0.72rem]"><span className="eyebrow !text-[0.56rem]">Plate A</span> · mass, spring, damper</figcaption>
+                <figcaption className="small-caption text-center !text-[0.8rem]"><span className="eyebrow">Plate A</span> · mass, spring, damper</figcaption>
               </figure>
               <figure className="m-0">
                 <CircuitDiagram q={0.6} i={0} q0={0} qMax={1} iMax={1} units={false} detail={false} title="Inductor, resistor and capacitor in series" />
-                <figcaption className="small-caption text-center !text-[0.72rem]"><span className="eyebrow !text-[0.56rem]">Plate B</span> · inductor, resistor, capacitor</figcaption>
+                <figcaption className="small-caption text-center !text-[0.8rem]"><span className="eyebrow">Plate B</span> · inductor, resistor, capacitor</figcaption>
               </figure>
             </motion.div>
 
             <motion.div {...rise(0.8)} className="mt-9 grid items-end gap-6 border-t border-[var(--rule)] pt-5 md:grid-cols-[1fr_auto]">
-              <dl className="mono grid grid-cols-1 gap-x-8 gap-y-1 text-[0.72rem] tracking-[0.06em] sm:grid-cols-2">
+              <dl className="mono grid grid-cols-1 gap-x-8 gap-y-1 text-[0.75rem] font-medium tracking-[0.06em] text-[var(--ink-soft)] sm:grid-cols-2">
                 {META.map(([k, v]) => (
                   <div key={k} className="flex gap-2">
                     <dt className="w-[5.2rem] shrink-0 text-[var(--graphite)] uppercase">{k}:</dt>
@@ -97,7 +99,7 @@ export default function NotebookCover({ onOpen }) {
                   </div>
                 ))}
               </dl>
-              <button type="button" className="ink-button justify-center" onClick={onOpen} autoFocus>
+              <button ref={openButtonRef} type="button" className="ink-button justify-center" onClick={onOpen}>
                 Open notebook <ArrowRight size={14} aria-hidden="true" />
               </button>
             </motion.div>

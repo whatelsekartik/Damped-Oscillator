@@ -96,7 +96,7 @@ export default function MatrixVisualization({ data }) {
               transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
               className="relative grid items-center gap-x-6 gap-y-1 border-l border-[var(--rule)] py-3 pl-6 md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]"
             >
-              <span aria-hidden="true" className="mono absolute top-1/2 -left-[9px] flex h-[17px] w-[17px] -translate-y-1/2 items-center justify-center rounded-full border border-[var(--ink)] bg-[var(--paper)] text-[0.58rem]">
+              <span aria-hidden="true" className="mono absolute top-1/2 -left-[9px] flex h-[18px] w-[18px] -translate-y-1/2 items-center justify-center rounded-full border border-[var(--ink)] bg-[var(--paper)] text-[0.75rem] font-medium">
                 {index}
               </span>
               <div>

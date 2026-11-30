@@ -42,7 +42,7 @@ function Sci({ value }) {
 }
 
 function Check({ ok }) {
-  return <span className="mono text-[0.72rem] tracking-wider uppercase" style={{ color: ok ? "var(--moss)" : "var(--vermilion)" }}>{ok ? "✓ yes" : "✗ no"}</span>;
+  return <span className="mono text-[0.75rem] font-semibold tracking-wider uppercase" style={{ color: ok ? "var(--moss)" : "var(--vermilion)" }}>{ok ? "✓ yes" : "✗ no"}</span>;
 }
 
 function Table({ caption, head, children }) {
@@ -68,9 +68,13 @@ function Table({ caption, head, children }) {
 function ComparisonPlot({ model }) {
   const q = MODES[model.mode].quantity;
   const tr = model.trajectory;
-  const { data, layout } = useMemo(() => {
+  const { data, layout, maxDifference } = useMemo(() => {
     const analytic = tr.series("y");
     const diff = model.rk4 ? model.rk4.y.map((y, i) => y - tr.Y[i]) : [];
+    const maxDifference = diff.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+    const differenceLimit = maxDifference > 0
+      ? maxDifference * 1.15
+      : Math.max(1, tr.maxAbs("y")) * Number.EPSILON * 8;
     return {
       data: [
         { x: analytic.x, y: analytic.y, type: "scatter", mode: "lines", name: "Analytical", line: { color: INK, width: 1.6 }, xaxis: "x", yaxis: "y", hovertemplate: `t = %{x:.3f}<br>analytical = %{y:.6f}<extra></extra>` },
@@ -83,9 +87,10 @@ function ComparisonPlot({ model }) {
         dragmode: "zoom",
         xaxis: axisStyle({ anchor: "y2", title: { text: "<i>t</i>  (s)", font: { family: "Cormorant Garamond, serif", size: 17, color: INK }, standoff: 6 } }),
         yaxis: axisStyle({ domain: [0.34, 1], title: { text: `<i>${q.symbol}</i>(<i>t</i>)`, font: { family: "Cormorant Garamond, serif", size: 17, color: INK }, standoff: 4 } }),
-        yaxis2: axisStyle({ domain: [0, 0.22], exponentformat: "e", title: { text: "RK4 − analytical", font: { family: "Cormorant Garamond, serif", size: 14, color: PRUSSIAN }, standoff: 2 }, tickformat: ".1e", nticks: 4 }),
+        yaxis2: axisStyle({ domain: [0, 0.22], range: [-differenceLimit, differenceLimit], autorange: false, exponentformat: "e", title: { text: "RK4 − analytical", font: { family: "Cormorant Garamond, serif", size: 14, color: PRUSSIAN }, standoff: 2 }, tickformat: ".1e", nticks: 4 }),
         margin: { l: 78, r: 18, t: 12, b: 54 },
       },
+      maxDifference,
     };
   }, [model, tr, q.symbol]);
   return (
@@ -97,6 +102,7 @@ function ComparisonPlot({ model }) {
         <span><span className="inline-block h-px w-6 translate-y-[-3px] bg-[var(--ink)]" /> Analytical (closed form)</span>
         <span><span className="inline-block w-6 translate-y-[-3px] border-t border-dashed border-[var(--vermilion)]" /> RK4 (independent integration)</span>
         <span><span className="inline-block h-px w-6 translate-y-[-3px] bg-[var(--prussian)]" /> Difference, lower panel</span>
+        <span className="mono font-semibold text-[var(--ink)]">max |Δ| = <Sci value={maxDifference} /></span>
       </figcaption>
     </figure>
   );
@@ -109,15 +115,29 @@ function VerificationSection({ model, page }) {
   const status = resolveStatus(model);
   const S = STATUS[status];
   const q = MODES[model.mode].quantity;
+  const mechanical = model.mode === "mechanical";
+  const residualFormula = mechanical ? "m y″ + c y′ + k y" : "L q″ + R q′ + (1/C)q";
+  const residualScale = mechanical ? "|m y″| + |c y′| + |k y|" : "|L q″| + |R q′| + |(1/C)q|";
   const rk4 = v?.rk4;
+
+  const fullRk4 = !!rk4?.trajectory;
+  const checkedDifference = rk4?.max_trajectory_difference ?? rk4?.max_difference_at_checks;
+  const agreementLimit = v?.agreement_tolerance * Math.max(1, a?.max_abs_response ?? 1);
 
   let explanation;
   if (status === "verified") {
-    explanation = `The closed-form ${q.name.toLowerCase()} reproduces the initial data, satisfies the differential equation at the sampled times, and agrees with an independent RK4 integration${rk4?.max_trajectory_difference != null ? ` over the whole window (largest difference ${sig(rk4.max_trajectory_difference, 3)})` : ""}.`;
+    explanation = fullRk4
+      ? `The closed-form ${q.name.toLowerCase()} reproduces the initial data, satisfies the differential equation at the sampled times, and agrees with the full RK4 trajectory (max |Δ| = ${sig(rk4.max_trajectory_difference, 3)}).`
+      : `The closed-form ${q.name.toLowerCase()} passes the initial-data and residual checks and agrees with the RK4 spot checks at t = 1 and 2. A full trajectory was not run: ${rk4?.reason || "the backend did not return one"}`;
   } else if (status === "comparison") {
-    explanation = "An RK4 comparison was computed. At least one check fell outside its tolerance, so the result is not declared verified — inspect the tables and the difference curve below.";
+    const differenceNote = checkedDifference != null && checkedDifference > agreementLimit
+      ? ` The largest computed difference was ${sig(checkedDifference, 3)}, above the agreement limit ${sig(agreementLimit, 3)}.`
+      : " At least one verification criterion fell outside its tolerance.";
+    explanation = fullRk4
+      ? `The full RK4 trajectory was computed, but the response is not declared verified.${differenceNote}`
+      : `Only RK4 spot checks at t = 1 and 2 were completed; the full trajectory is partial or unavailable. ${rk4?.reason || "The backend did not return a full RK4 trajectory."}${differenceNote}`;
   } else if (status === "skipped") {
-    explanation = (rk4?.reason || model.steps[7]?.result.split("\n").find((l) => /skipped/i.test(l)) || "The RK4 comparison was skipped.") + " Without an independent numerical solution, no verification is claimed; the residual substitution is still reported.";
+    explanation = `${rk4?.reason || model.steps[7]?.result.split("\n").find((l) => /skipped/i.test(l)) || "The RK4 comparison was skipped."} No independent RK4 check was run; the residual substitution is still reported.`;
   } else {
     explanation = a?.message || "The backend did not return verification data for this request.";
   }
@@ -131,7 +151,7 @@ function VerificationSection({ model, page }) {
       subtitle="The closed form is checked against the differential equation and against a separate numerical solver."
       footnotes={[
         "RK4: classical fourth-order Runge–Kutta, step h = min(10⁻³, 0.5/|λ|max), as chosen by oscillator/verification.py.",
-        "Residual tolerance: |r| ≤ 10⁻⁹(|m y″| + |c y′| + |k y|) + 10⁻¹²; RK4 agreement: max|Δ| ≤ 10⁻⁶·max(1, max|y|).",
+        `Residual tolerance: |r| ≤ 10⁻⁹(${residualScale}) + 10⁻¹²; RK4 agreement: max|Δ| ≤ 10⁻⁶·max(1, max|${q.symbol}|).`,
       ]}
     >
       <Row margin={<MarginalNote variant="hand">Never claim more than was computed.</MarginalNote>}>
@@ -151,7 +171,11 @@ function VerificationSection({ model, page }) {
 
       {v && (
         <>
-          <Row margin={<MarginalNote variant="note" title="Residual">Substituting the solution into m y″ + c y′ + k y should leave nothing but rounding error.</MarginalNote>}>
+          <Row margin={
+            <MarginalNote variant="note" title="Residual">
+              Substituting the {mechanical ? "displacement" : "charge"} solution into {residualFormula} should leave nothing but rounding error.
+            </MarginalNote>
+          }>
             <SubHeading number="6.1">Does it satisfy the equation?</SubHeading>
             <div className="mt-4 grid gap-6 xl:grid-cols-2">
               <Table caption="Initial data reproduced at t = 0" head={["", "computed", "input", "match"]}>
