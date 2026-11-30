@@ -4,7 +4,7 @@ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $outputDirectory = Split-Path $projectRoot -Parent
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $zipPath = Join-Path $outputDirectory "Damped-Oscillator-$timestamp.zip"
-$excludedDirectories = @(".git", ".venv", ".qodo", "__pycache__", ".pytest_cache", ".env")
+$excludedDirectories = @(".git", "node_modules", ".venv", ".qodo", "__pycache__", ".pytest_cache", ".env", ".cache", ".vite", "coverage")
 $pendingDirectories = [System.Collections.Generic.Stack[string]]::new()
 $projectFiles = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
 $pendingDirectories.Push($projectRoot)

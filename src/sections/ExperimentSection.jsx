@@ -14,7 +14,7 @@ function ClockCaption({ model }) {
   const m = MODES[model.mode];
   return (
     <figcaption className="small-caption mt-2">
-      <span className="eyebrow !text-[0.6rem]" style={{ color: "var(--vermilion)" }}>Fig. 3</span> — Plate {m.plate}, {m.name.toLowerCase()}, at <span className="mono">t = {fixed(t, 3)} s</span>. The drawn position is the solver's {m.quantity.name.toLowerCase()} interpolated at this instant.
+      <span className="eyebrow" style={{ color: "var(--vermilion)" }}>Fig. 3</span> — Plate {m.plate}, {m.name.toLowerCase()}, at <span className="mono">t = {fixed(t, 3)} s</span>. The drawn state is the solver's {m.quantity.name.toLowerCase()} interpolated at this instant.
     </figcaption>
   );
 }
@@ -51,7 +51,9 @@ function ExperimentSection({ model, page }) {
       number={3}
       page={page}
       title="Experiment"
-      subtitle={mech ? "A mass released from rest, moved by the computed solution." : "A charged capacitor discharging through a coil and a resistor."}
+      subtitle={mech
+        ? "A mass moves from its specified initial position and velocity under the computed solution."
+        : "A source-free series RLC circuit evolves from its specified initial charge and current."}
       footnotes={[
         mech
           ? "The drawn displacement is scaled so the largest excursion of y(t) in the window fills the drawing; the spring and damper stretch with it."

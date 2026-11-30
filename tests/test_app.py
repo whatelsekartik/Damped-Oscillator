@@ -29,6 +29,7 @@ class AppRouteTests(unittest.TestCase):
             b"The Damped Oscillator" in response.data
             or b"has not been built" in response.data
         )
+        response.close()
 
     def test_health_endpoint_returns_success(self):
         response = self.client.get("/api/health")

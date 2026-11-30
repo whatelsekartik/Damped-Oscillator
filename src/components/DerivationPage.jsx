@@ -4,7 +4,7 @@ import DerivationSection from "./DerivationSection.jsx";
 import MatrixVisualization from "./MatrixVisualization.jsx";
 import MarginalNote from "./MarginalNote.jsx";
 import Tex from "./Tex.jsx";
-import { CASE_NOTES } from "../utils/marginalia.js";
+import { getCaseNote } from "../utils/marginalia.js";
 import { pad2 } from "../utils/format.js";
 
 function workings(mode) {
@@ -39,7 +39,7 @@ function DerivationPage({ model, page }) {
   const refs = useRef({});
   const { steps, analysis, mode } = model;
   const caseId = analysis?.damping_case;
-  const note = CASE_NOTES[caseId] || {};
+  const note = getCaseNote(mode, caseId);
   const work = workings(mode);
   const sym = mode === "rlc" ? { y: "q", D: "D = R^2 - 4L/C" } : { y: "y", D: "D = c^2 - 4mk" };
 
@@ -58,7 +58,11 @@ function DerivationPage({ model, page }) {
   }, [model.id]);
 
   const margins = {
-    1: <MarginalNote variant="hand">Try y = e<sup>rt</sup>. Every derivative stays proportional to y.</MarginalNote>,
+    1: (
+      <MarginalNote variant="hand">
+        Try <Tex tex={`${sym.y}=e^{rt}`} />. Every derivative stays proportional to <Tex tex={sym.y} />.
+      </MarginalNote>
+    ),
     2: (
       <>
         <MarginalNote variant="hand">Observe the sign of the discriminant.</MarginalNote>
@@ -72,7 +76,7 @@ function DerivationPage({ model, page }) {
     7: <MarginalNote variant="figure" title="See Fig. 4">The solid curve in §04 is this expression, sampled by the solver.</MarginalNote>,
     8: <MarginalNote variant="figure" title="See §06">Independent verification repeats these checks against RK4.</MarginalNote>,
     9: <MarginalNote variant="definition" title="State matrix" tex={"X=\\begin{bmatrix}" + sym.y + "\\\\ " + sym.y + "'\\end{bmatrix}"}>Eigenvalues of A must equal the characteristic roots.</MarginalNote>,
-    10: <MarginalNote variant="hand">{CASE_NOTES[caseId]?.physical || "Read the response physically."}</MarginalNote>,
+    10: <MarginalNote variant="hand">{note.physical || "Read the response physically."}</MarginalNote>,
   };
 
   return (
@@ -104,7 +108,7 @@ function DerivationPage({ model, page }) {
                     document.getElementById(`step-${n}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
                 >
-                  <span className="mono block text-[0.62rem] sm:text-[0.7rem]" style={{ color: active === n ? "var(--vermilion)" : n < active ? "var(--ink)" : "var(--graphite)", fontWeight: active === n ? 600 : 400 }}>
+                  <span className="mono block text-[0.75rem] font-medium" style={{ color: active === n ? "var(--vermilion)" : n < active ? "var(--ink)" : "var(--graphite)", fontWeight: active === n ? 600 : 400 }}>
                     {pad2(n)}
                   </span>
                   <span className="mt-0.5 block h-[3px]" style={{ background: n <= active ? "var(--ink)" : "var(--rule-soft)", transition: "background .3s", opacity: n === active ? 1 : 0.7 }} />

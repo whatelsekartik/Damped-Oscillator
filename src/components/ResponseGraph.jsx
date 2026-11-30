@@ -13,6 +13,7 @@ export default function ResponseGraph({ model }) {
   // No per-frame React re-render: the cursor is placed imperatively from the
   // clock's rAF loop via useClockFrame below.
   const q = MODES[model.mode].quantity;
+  const referenceLabel = q.symbol === "y" ? "Equilibrium y = 0" : "Zero charge q = 0";
   const [showV, setShowV] = useState(false);
   const [dragmode, setDragmode] = useState("zoom");
   const graphRef = useRef(null);
@@ -155,10 +156,15 @@ export default function ResponseGraph({ model }) {
           </span>
         )}
         <span>
-          <span className="inline-block w-6 translate-y-[-3px] border-t border-dashed border-[var(--prussian)]" /> Equilibrium
+          <span className="inline-block w-6 translate-y-[-3px] border-t border-dashed border-[var(--prussian)]" /> {referenceLabel}
         </span>
         <span>
-          <span className="inline-block h-3 w-px translate-y-[1px] bg-[var(--vermilion)]" /> Playback cursor
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full border border-[var(--ink)]" aria-hidden="true" />
+          Hover marker · pointer readout
+        </span>
+        <span>
+          <span className="mr-1 inline-block h-3 w-px translate-y-[1px] bg-[var(--vermilion)]" aria-hidden="true" />
+          Playback marker · timeline position
         </span>
       </figcaption>
     </figure>

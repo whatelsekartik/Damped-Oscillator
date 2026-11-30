@@ -10,8 +10,9 @@ it requests `POST /api/solve`, typesets what comes back, and draws it.
 
 ```
 app.py                     Flask: /api/solve, /api/health, serves dist/index.html
-oscillator/                the original maths engine (unchanged) …
-  analysis.py              … plus a structured, additive analysis block (no new maths, see below)
+oscillator/                Python solver and walkthrough generation
+  analysis.py              structured checks and RK4 comparison built from existing solver functions
+  steps.py                 backend walkthrough; roots/discriminants use a consistent decimal display
 tests/                     unittest suite (backend + API extensions)
 scripts/export_archive.py  records real backend responses for the offline archive
 src/
@@ -35,36 +36,38 @@ src/
 
 ### Backend additions (additive, backward compatible)
 
-`POST /api/solve` still returns `steps` and `plot.points[].{t,y}` exactly as before. It now also returns:
+`POST /api/solve` still returns `steps` and `plot.points[].{t,y}`. It also returns the derivatives and structured verification data:
 
-* `plot.points[].v`, `.a` — `y'` and `y''` from the existing `solve()` (used for velocity / current and for interpolation).
-* `analysis` — built by `oscillator/analysis.py` from the existing modules: damping case, discriminant, roots,
-  natural frequency, damping ratio, state matrix, eigenvalues, Wronskian check, initial-condition check,
-  residual rows and an **RK4 trajectory** on the plot grid (via the existing `rk4_integrate`).
-  `analysis.status` is one of `verified | comparison | skipped | error`, and is `skipped` whenever the
-  existing RK4 step-count limit applies.
+* `plot.points[].v`, `.a` — `y'` and `y''` from the existing `solve()` (used for velocity/current and interpolation).
+* `analysis` — damping case, discriminant, roots, natural frequency, damping ratio, state matrix, eigenvalues,
+  Wronskian and initial-condition checks, residual rows, and an independent RK4 comparison/trajectory.
+  Its status is `verified | comparison | skipped | error`; step-count limits explain any partial or skipped RK4 work.
+* `oscillator/steps.py` keeps the walkthrough output, with roots and discriminants formatted as consistent decimals.
 
-`GET /` serves `dist/index.html` when it exists.
+`GET /` serves `dist/index.html` when it exists. See [the 15-minute walkthrough](docs/15-minute-walkthrough.md) for the source tour and backend file-by-file notes.
 
-## Run
+## Run and rebuild
 
 ```bash
 pip install -r requirements.txt
 npm install
-npm run build          # writes dist/index.html (single file)
+npm run build          # writes the single-file dist/index.html
 python app.py          # http://127.0.0.1:5000 — notebook + API on one origin
 python -m unittest discover
 ```
 
+Node.js 20.19+ or 22.12+ is needed **only to rebuild the front end**. A prebuilt `dist/index.html` can be served by Flask or opened as a static copy; Node is not part of runtime. To serve arbitrary parameter values, run the local Python solver with `python app.py`.
+
 Development with hot reload: run `python app.py` and `npm run dev`, then open the Vite URL with
-`?api=http://127.0.0.1:5000` (the API allows localhost origins), or set `VITE_API_URL`.
+`?api=http://127.0.0.1:5000` or set `VITE_API_URL`.
 
 ### Offline archive
 
 If the page is opened without a server (for example `dist/index.html` from disk), the four preset experiments
 fall back to **recorded backend responses** in `src/data/archive.json`. The header then reads
-*Archive · solver offline*, and any other parameters show an explanatory note instead of invented numbers.
-Regenerate the archive with `python scripts/export_archive.py`.
+*Archive · solver offline*. A note beside the preset cards explains that custom values need the local solver;
+if a slider or field is moved off a recorded preset, the page says the diagnostics and plot still show the last
+solved case rather than presenting stale values as a new result. Regenerate the archive with `python scripts/export_archive.py`.
 
 ## Honesty rules the interface follows
 

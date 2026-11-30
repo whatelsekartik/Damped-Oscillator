@@ -44,28 +44,44 @@ export const PRESETS = [
     name: "Overdamped",
     values: { m: 1, c: 5, k: 4, y0: 1, v0: 0, end: 8 },
     behaviour: "Slow return to equilibrium, no oscillation.",
+    behaviourByMode: {
+      rlc: "Charge returns slowly to zero without oscillating.",
+    },
     tex: "c^2 > 4mk",
+    texByMode: { rlc: "R^2 > 4L/C" },
   },
   {
     id: "critical",
     name: "Critically damped",
     values: { m: 1, c: 4, k: 4, y0: 1, v0: 0, end: 8 },
     behaviour: "Fastest return to equilibrium without oscillating.",
+    behaviourByMode: {
+      rlc: "Fastest non-oscillatory return of charge to zero.",
+    },
     tex: "c^2 = 4mk",
+    texByMode: { rlc: "R^2 = 4L/C" },
   },
   {
     id: "underdamped",
     name: "Underdamped",
     values: { m: 1, c: 0.4, k: 4, y0: 1, v0: 0, end: 20 },
     behaviour: "Oscillation inside a decaying envelope.",
+    behaviourByMode: {
+      rlc: "Charge oscillates inside a decaying envelope.",
+    },
     tex: "c^2 < 4mk",
+    texByMode: { rlc: "R^2 < 4L/C" },
   },
   {
     id: "undamped",
     name: "Undamped",
     values: { m: 1, c: 0, k: 4, y0: 1, v0: 0, end: 12 },
     behaviour: "Sustained oscillation of constant amplitude.",
+    behaviourByMode: {
+      rlc: "Charge oscillates with constant amplitude when R = 0.",
+    },
     tex: "c = 0,\\; k>0",
+    texByMode: { rlc: "R = 0,\\; 1/C>0" },
   },
 ];
 

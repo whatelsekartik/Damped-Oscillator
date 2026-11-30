@@ -17,14 +17,14 @@ const TERMS = {
   ],
   rlc: [
     { id: "inertia", tex: "L\\,q''", word: "inductive voltage", color: "var(--prussian)",
-      title: "Inertia — L q″ = L i′",
-      body: "The voltage across the inductor. Inductance opposes changes of current exactly as mass opposes changes of velocity." },
+      title: "Inductive voltage — L q″ = L i′",
+      body: "The inductor voltage. Inductance opposes changes in current, analogous to how mass opposes changes in velocity." },
     { id: "dissipation", tex: "R\\,q'", word: "resistive drop", color: "var(--vermilion)",
-      title: "Dissipation — R q′ = R i",
-      body: "The voltage drop across the resistor. It converts electrical energy into heat; with R = 0 the oscillation never decays." },
+      title: "Resistive loss — R q′ = R i",
+      body: "The voltage drop across the resistor. It converts electrical energy into heat; with R = 0 there is no resistive loss." },
     { id: "restoring", tex: "\\tfrac{1}{C}\\,q", word: "capacitor voltage", color: "var(--moss)",
-      title: "Restoring force — q / C",
-      body: "The voltage across the capacitor pushes charge back toward q = 0 — the electrical counterpart of the spring." },
+      title: "Capacitor voltage — q / C",
+      body: "The capacitor voltage drives charge back toward q = 0 — the circuit counterpart of a spring's restoring force." },
   ],
 };
 
@@ -84,7 +84,7 @@ export default function EquationBlock({ mode }) {
             exit={reduce ? undefined : { opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <p className="eyebrow !text-[0.62rem]" style={{ color: current.color }}>
+            <p className="eyebrow normal-case" style={{ color: current.color }}>
               {current.title}
             </p>
             <p className="prose-body mt-1 max-w-[40rem] !text-[1.15rem]">{current.body}</p>

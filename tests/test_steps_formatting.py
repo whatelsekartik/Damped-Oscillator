@@ -171,7 +171,7 @@ class TestDisplayFormatting(unittest.TestCase):
         results = {step["title"]: step["result"] for step in steps}
         self.assertEqual(
             results["Characteristic Roots"],
-            "r1 = -1/2 + (3/2)i, r2 = -1/2 - (3/2)i",
+            "r1 = -0.5 + 1.5i, r2 = -0.5 - 1.5i",
         )
         self.assertEqual(
             results["General Solution"],
@@ -182,12 +182,23 @@ class TestDisplayFormatting(unittest.TestCase):
             "y = e^(-t/2)(2cos(3t/2) + (2/3)sin(3t/2))",
         )
 
+    def test_roots_and_discriminant_use_consistent_decimal_display(self):
+        steps = generate_steps(1, 0.4, 4, 1, 0)
+        results = {step["title"]: step["result"] for step in steps}
+        self.assertEqual(
+            results["Characteristic Roots"],
+            "r1 = -0.2 + 1.99i, r2 = -0.2 - 1.99i",
+        )
+        self.assertEqual(results["Damping Classification"], "D = -15.84, underdamped")
+        self.assertIn("λ₁ = -0.2 + 1.99i", results["State Matrix and Eigenvalues"])
+        self.assertIn("λ₂ = -0.2 - 1.99i", results["State Matrix and Eigenvalues"])
+
     def test_fractional_real_and_integer_imaginary_roots(self):
         steps = generate_steps(2, 1, 17 / 8, 1, 0)
         results = {step["title"]: step["result"] for step in steps}
         self.assertEqual(
             results["Characteristic Roots"],
-            "r1 = -1/4 + i, r2 = -1/4 - i",
+            "r1 = -0.25 + 1i, r2 = -0.25 - 1i",
         )
         self.assertEqual(
             results["General Solution"],
